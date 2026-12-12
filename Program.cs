@@ -157,8 +157,7 @@ builder.Services.AddSwaggerGen(options =>
         });
 });
 
-Console.WriteLine(BCrypt.Net.BCrypt.HashPassword("Admin@123"));
-Console.WriteLine(BCrypt.Net.BCrypt.HashPassword("Manager@123"));
+
 
 // 9. Register Repository Dependencies
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
