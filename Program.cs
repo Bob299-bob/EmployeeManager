@@ -86,7 +86,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend", policy =>
     {
         policy
-            .WithOrigins("http://localhost:4200")
+            .WithOrigins("employeemanage3rd.vercel.app")
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
