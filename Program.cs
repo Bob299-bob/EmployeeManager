@@ -59,22 +59,23 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
-    options.TokenValidationParameters = new TokenValidationParameters
-    {
-        ValidateIssuer = true,
-        ValidateAudience = true,
-        ValidateLifetime = true,
-        ValidateIssuerSigningKey = true,
+    options.TokenValidationParameters =
+        new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
 
-        ValidIssuer = jwtIssuer,
-        ValidAudience = jwtAudience,
+            ValidIssuer = jwtIssuer,
+            ValidAudience = jwtAudience,
 
-        IssuerSigningKey = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(jwtKey)
-        ),
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtKey)
+            ),
 
-        ClockSkew = TimeSpan.Zero
-    };
+            ClockSkew = TimeSpan.Zero
+        };
 });
 
 // 5. Configure Authorization
@@ -86,7 +87,9 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend", policy =>
     {
         policy
-            .WithOrigins("employeemanage3rd.vercel.app")
+            .WithOrigins(
+                "https://employeemanage3rd.vercel.app"
+            )
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -157,8 +160,6 @@ builder.Services.AddSwaggerGen(options =>
         });
 });
 
-
-
 // 9. Register Repository Dependencies
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
@@ -174,26 +175,24 @@ builder.Services.AddScoped<IQueryService, QueryService>();
 // 11. Build Application
 var app = builder.Build();
 
-// 12. Configure Middleware
+// 12. Configure Security Middleware
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
 // 13. Configure Swagger
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
+app.UseSwagger();
 
-    app.UseSwaggerUI(options =>
-    {
-        options.SwaggerEndpoint(
-            "/swagger/v1/swagger.json",
-            "Employee Management API v1"
-        );
-    });
-}
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint(
+        "/swagger/v1/swagger.json",
+        "Employee Management API v1"
+    );
+});
 
 // 14. Configure HTTP Request Pipeline
-app.UseHttpsRedirection();
+// Render handles HTTPS at its proxy.
+// Avoid HTTPS redirection loops behind the proxy.
 
 app.UseCors("AllowFrontend");
 
